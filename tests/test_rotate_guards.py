@@ -230,6 +230,19 @@ def test_stale_lines_lossless_and_idempotent() -> None:
     assert n2 == 0 and again == new and arch2 == ""
 
 
+def test_stale_lines_keep_state_labels_and_collapse_blanks() -> None:
+    """«**이름**: 값» 꼴 상태 줄은 날짜가 오래돼도 남는다. 줄이 빠진 자리의 빈 줄은 하나로 줄인다."""
+    import datetime
+    doc = ("# H\n\n**공개 표면**: 카지노 (2026-08-01 확정)\n- **디자인 기준**: 원본 파일, 2026-08-20 확정\n"
+           "- **Previous update (2026-08-31)**: 옛 업데이트\n\n🟢 **옛 작업(2026-08-26)**: 끝\n\n"
+           "🟢 **또 옛 작업(2026-08-27)**: 끝\n\n끝 줄\n")
+    new, arch, n = m._rotate_stale_lines(doc, 60, datetime.date(2026, 12, 8))
+    assert n == 3, n
+    assert "공개 표면" in new and "디자인 기준" in new
+    assert "Previous update" in arch and "또 옛 작업" in arch
+    assert "\n\n\n" not in new, repr(new)
+
+
 def test_stale_lines_year_inference() -> None:
     """연도 없는 MM-DD 가 오늘보다 뒤면 작년으로 본다. 미래 날짜로 읽어 남기지 않는다."""
     import datetime
