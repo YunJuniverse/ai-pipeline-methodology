@@ -205,6 +205,55 @@ def test_asset_detection_ignores_path_position() -> None:
     assert not m._is_asset("src/auth/session.ts")
     assert not m._is_asset("noextension")
 
+_SCREEN_FILES = [
+    "src/app/budget/reviews/queue/page.tsx",
+    "src/app/budget/reviews/queue/actions.ts",
+    "src/app/api/cron/route.ts",
+    "src/app/reports/jobs/page.tsx",
+    "src/app/reports/jobs/route.ts",
+    "src/app/reports/page.tsx",
+    "src/app/reports/worker.ts",
+    "workers/app/dash/page.tsx",
+    "workers/app/dash/panel.ts",
+    "src/app/nopage/queue/consumer.ts",
+    "src/lib/queue.ts",
+]
+
+
+def _screen_judge(paths: list[str]) -> list[bool]:
+    import tempfile
+    pattern = dict(m.CLASS_BC_PATTERNS)[m.BACKGROUND_LABEL]
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        for f in _SCREEN_FILES:
+            (root / f).parent.mkdir(parents=True, exist_ok=True)
+            (root / f).write_text("")
+        return [m._is_screen_route_segment(root, p, pattern) for p in paths]
+
+
+def test_screen_route_folder_is_not_background() -> None:
+    """App Router 화면 폴더 이름(queue, jobs)은 작업 큐가 아니다. page.* 가 있는 폴더만 제외한다."""
+    assert _screen_judge([
+        "src/app/budget/reviews/queue/page.tsx",
+        "src/app/budget/reviews/queue/actions.ts",
+        "src/app/reports/jobs/page.tsx",
+    ]) == [True, True, True]
+
+
+def test_real_background_entrypoints_still_trigger() -> None:
+    """진짜 진입점일 수 있는 경로는 그대로 건다. 하나라도 풀리면 가드가 뚫린다."""
+    got = _screen_judge([
+        "src/app/api/cron/route.ts",         # app/api 아래
+        "src/app/reports/jobs/route.ts",     # route.* 는 서버 진입점
+        "src/app/reports/worker.ts",         # 낱말이 폴더가 아니라 파일명
+        "workers/app/dash/panel.ts",         # 낱말이 app/ 앞 경로
+        "src/app/nopage/queue/consumer.ts",  # 폴더에 page.* 없음
+        "src/lib/queue.ts",                  # app/ 밖
+        "src/app/gone/queue/page.tsx",       # 파일이 실제로 없음(삭제 포함). 못 찾으면 건다
+    ])
+    assert got == [False] * 7, got
+
+
 def main() -> int:
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     failed = 0
