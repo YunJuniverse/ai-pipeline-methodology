@@ -15,3 +15,9 @@
 # HANDOFF Recent Changes 아카이브 — 2026-12-08 rotate (1건)
 
 - 2026-11-26 — **METH-155**: ship `--no-test --no-build` 조합에서 tsc 단계가 `manager` 미정의로 죽던 버그 수정(다운스트림 신고). npm 의 `exec --` 누락도 함께. 머지된 브랜치 108개·워크트리 1개 정리.
+
+---
+
+# HANDOFF Recent Changes 아카이브 — 2026-12-08 rotate (1건)
+
+- 2026-11-26 — **METH-156**: 버전 파일 `"retired": true` 로 다운스트림 목록에서 제외(원격 없는 2곳 적용). METH-155 는 활동 7곳 + 원격 있는 휴면 5곳 전파 완료.
