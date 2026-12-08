@@ -33,6 +33,14 @@
 
 ## Done
 
+### METH-157 · land «백그라운드» 규칙의 화면 폴더 오탐 제거
+- **mode**: fullstack / **change-class**: A / **owner**: AI
+- **acceptance criteria**:
+  - [x] App Router 화면 폴더 이름(`app/**/queue/page.tsx` 등)은 «백그라운드 작업, 큐» 규칙에서만 제외. 조건 세 가지가 모두 맞아야 한다: 낱말이 `app/` 아래 폴더 이름에서만 걸림, `app/api/` 밖이고 `route.*` 가 아님, 그 폴더에 `page.*` 가 실제로 있음
+  - [x] 하나라도 어긋나면 그대로 건다(삭제된 파일 포함). 양쪽 경계 테스트 2개, 전체 스위트 통과
+  - [x] 캡슐 `lifeManager__2026-11-30_land-screen-route-queue` 수거
+- **notes**: 다운스트림이 로컬에서 먼저 고치고 캡슐로 올린 패치를 그대로 받았다(코드 동일). 화면 저장 버튼만 바꾼 PR 이 Class B 로 거부된 실측이 근거다. 가드를 좁히는 변경이라 제외 조건을 넓히지 않았다. 다른 프레임워크의 화면 폴더는 여전히 걸린다. 전파는 머지 뒤 별도.
+
 ### METH-156 · 퇴역 다운스트림 표시 — 목록에서 제외
 - **mode**: fullstack / **change-class**: A / **owner**: AI
 - **acceptance criteria**:
@@ -56,21 +64,4 @@
   - [x] 지우기 전 정본 대조 — 지침에 없던 절차(마감·ship·land·스택-PR·Blocked·export)는 **지침 31 신설**, 프롬프팅 기록은 03 §5.3, SOP·캡슐 요청 절차는 각 README 로 이관
   - [x] CLAUDE.md·AGENTS.md §2 재작성 — 11.3KB → 3.8KB(−66%), 파일 전체 18.6KB → 11.1KB · 테스트 전체 통과
 - **notes**: 표의 목표(2.9KB)보다 0.9KB 크다 — 키워드 트리거와 부팅 줄을 덜 줄였다. 준수율 변화는 측정하지 않았다. **전파 7/7(2026-11-25)** — 활동 repo 에 브랜치 PR → land, origin 대조(§2 3.8KB·지침 31·03 §5.3·AGENTS 동일·적용 커밋 `dc58a54`). 휴면 repo 는 미전파.
-
-### METH-154 · ADR-007 전파 — 활동 repo 만
-- **mode**: fullstack / **change-class**: A / **owner**: AI
-- **acceptance criteria**:
-  - [x] METH-152 가 main 에 도달한 뒤 `sync-all --apply`(휴면 repo 자동 skip) + 다른 루트의 활동 repo 개별 sync — 다른 세션이 도는 repo 는 격리 워크트리
-  - [x] 전파된 repo 의 origin 에서 CLAUDE.md «머지 기록 커밋·PR 을 만들지 않는다» 문구와 land 기록 코드 부재 대조
-- **notes**: 2026-11-25 활동 repo 7/7 — repo 마다 origin/main 격리 워크트리 → sync → 브랜치 PR → land(Class A·실패 체크 0) → origin 대조(규칙 문구·직push 예외 삭제·기록 코드 부재·적용 커밋 `d809c27`). main 직접 push 는 권한 검사에 막혀 PR 경로로 전환. 휴면 6곳은 미전파(다음 세션 boot 가 알림).
-
-### METH-152 · land 머지 기록 폐지 · 전파 축소 (ADR-007)
-- **mode**: fullstack / **change-class**: C(사람 승인 ADR-007) / **owner**: AI
-- **acceptance criteria**:
-  - [x] ADR-007 — D1~D3 승인 박제(2026-11-25 채팅 «전부 채택»), ADR-006 Status 에 D2 대체 표기
-  - [x] D1 land 기록 커밋 제거 — `_land_record`·`_land_record_todo` 삭제, `--no-record` 무동작 유지 · CLAUDE/AGENTS: Done 전이는 작업 PR 안에, «no direct push» 예외 삭제, §6 워크플로 순서
-  - [x] D2 `sync-all` 휴면 skip(최근 30일 작업 커밋 0, sync 커밋 제외, `--include-dormant`·`--active-days`) · boot 상류 버전 차이 알림
-  - [x] D3 방향 박제 → 실행은 METH-153
-  - [x] 테스트 — 기록 코드 부재 1 · 활동 판정 2 · 상류 알림 1, 전체 스위트 통과
-- **notes**: 근거는 2026-11-25 전 repo 30일 커밋 집계(ADR-007 Context). 전파는 METH-154.
 
