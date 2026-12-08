@@ -21,3 +21,9 @@
 # HANDOFF Recent Changes 아카이브 — 2026-12-08 rotate (1건)
 
 - 2026-11-26 — **METH-156**: 버전 파일 `"retired": true` 로 다운스트림 목록에서 제외(원격 없는 2곳 적용). METH-155 는 활동 7곳 + 원격 있는 휴면 5곳 전파 완료.
+
+---
+
+# HANDOFF Recent Changes 아카이브 — 2026-12-08 rotate (1건)
+
+- 2026-12-08: **METH-157** land 의 «백그라운드» 규칙이 App Router 화면 폴더 이름(queue, jobs)을 작업 큐로 오인하던 오탐 제거. 다운스트림 캡슐 1건 수거, 패치는 그대로 수용.
