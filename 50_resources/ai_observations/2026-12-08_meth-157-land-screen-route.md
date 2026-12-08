@@ -17,12 +17,21 @@ friction:
     resolution: "줄표를 마침표와 쉼표로 바꿔 재실행"
     repeat_of: null
     phase: fix
+  - id: F-002
+    where: "미적용 레포 대부분이 다른 작성자 것이라 지난 집계의 비교가 섞여 있었음"
+    cost_minutes: 20
+    resolution: "작성자로 나눠 같은 사람 기준 1곳만 비교"
+    repeat_of: null
+    phase: diagnose
 prompt_patterns:
   - intent: "캡슐 조회와 반영"
     success: true
+    rounds: 3
+  - intent: "적용 대 미적용 비교 분석"
+    success: true
     rounds: 2
 prompting:
-  rounds_total: 2
+  rounds_total: 5
 ---
 
-다운스트림 캡슐 1건을 수거해 land 의 백그라운드 경로 규칙에서 App Router 화면 폴더 오탐을 걷어냈다. 다운스트림이 먼저 만든 패치를 그대로 받고 상류에 양쪽 경계 테스트를 더했다.
+다운스트림 캡슐 1건을 수거해 land 의 백그라운드 경로 규칙에서 App Router 화면 폴더 오탐을 걷어내고 12곳에 전파했다. 이어서 적용 레포와 미적용 레포의 커밋, 토큰, 재수정 비율을 비교했고 후속으로 상태 문서 줄이기를 등록했다.
