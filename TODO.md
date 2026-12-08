@@ -43,6 +43,15 @@
 
 ## Done
 
+### METH-159 · rotate 에 날짜 지난 줄 회전 추가 (`--stale-days`)
+- **mode**: fullstack / **change-class**: A / **owner**: AI
+- **acceptance criteria**:
+  - [x] `rotate --stale-days N` 은 HANDOFF 에서 줄에 적힌 가장 늦은 날짜가 N일보다 오래된 줄만 `live-archive/` 로 옮긴다. 요약하지 않고 원문 그대로 옮긴다. 기본은 꺼짐
+  - [x] 제목, 인용, 표, 빈 줄, 날짜 없는 줄, 상태 키 줄, 그리고 Blockers, Open Issues, Open Decisions, Active Links, Recent Changes 절은 남긴다
+  - [x] 옮긴 자리에 안내 줄 하나를 남긴다. 두 번 돌려도 더 옮기지 않는다
+  - [x] 테스트 3개(옮길 줄 선별, 무손실과 멱등, 연도 없는 날짜 추론), 전체 스위트 통과
+- **notes**: METH-158 의 재발 방지 항목에서 나왔다. ship 이 막지 못한 원인은 두 가지다. 줄수 상한은 긴 줄과 한 줄씩 쌓인 «이전 업데이트» 불릿으로 우회되고, 글자수 상한(METH-149)은 경고만 낸다. 기존 rotate 는 Recent Changes 절만 다뤄서 이런 문서에는 옮길 것이 거의 없었다. 사본으로 미리 돌린 결과는 56,008자가 13,124자, 40,028자가 10,336자, 41,071자가 5,777자였다(60일 기준). 글자수 상한을 막는 쪽으로 올리는 것은 이 회전을 다운스트림에 돌린 뒤 따로 판단한다.
+
 ### METH-157 · land «백그라운드» 규칙의 화면 폴더 오탐 제거
 - **mode**: fullstack / **change-class**: A / **owner**: AI
 - **acceptance criteria**:
@@ -66,12 +75,4 @@
   - [x] npm 은 `npm exec -- tsc --noEmit`(`--` 없으면 `--noEmit` 이 npm 옵션으로 먹힌다)
   - [x] 회귀 테스트 3 — 매니저 판정 · tsc 명령 · `manager` 가 조건 블록 안에서 정해지면 실패. 전체 스위트 통과
 - **notes**: 다운스트림 세션이 겪고 «상류에서 고칠 일»로 넘긴 건(2026-11-26). `package.json`·`tsconfig.json` 둘 다 있는 repo 에서만 난다. 실제 Node repo 에서 ship 을 끝까지 돌려 보지는 않았다. 전파는 머지 직후 활동 repo 에 sync — 결과는 각 repo 의 `.methodology-version` 적용 커밋으로 확인한다.
-
-### METH-153 · CLAUDE.md §2 슬림화 (ADR-007 D3)
-- **mode**: fullstack / **change-class**: C(사람 승인 — 분류표 채팅 승인 2026-11-25) / **owner**: AI
-- **acceptance criteria**:
-  - [x] §2 규칙 20개 분류표(`40_dev/snapshots/2026-11-25_claude-md-규칙-분류표.md`) — 도구가 막음 4 · 산문 유지 4 · 지침으로 내림 6 · 원칙 6
-  - [x] 지우기 전 정본 대조 — 지침에 없던 절차(마감·ship·land·스택-PR·Blocked·export)는 **지침 31 신설**, 프롬프팅 기록은 03 §5.3, SOP·캡슐 요청 절차는 각 README 로 이관
-  - [x] CLAUDE.md·AGENTS.md §2 재작성 — 11.3KB → 3.8KB(−66%), 파일 전체 18.6KB → 11.1KB · 테스트 전체 통과
-- **notes**: 표의 목표(2.9KB)보다 0.9KB 크다 — 키워드 트리거와 부팅 줄을 덜 줄였다. 준수율 변화는 측정하지 않았다. **전파 7/7(2026-11-25)** — 활동 repo 에 브랜치 PR → land, origin 대조(§2 3.8KB·지침 31·03 §5.3·AGENTS 동일·적용 커밋 `dc58a54`). 휴면 repo 는 미전파.
 
