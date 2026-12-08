@@ -188,6 +188,56 @@ def test_structure_accepts_non_bold_working_on() -> None:
 
 
 
+_STALE_DOC = """# HANDOFF.md
+
+- **Working on**: 인수 운영. 2026-06-01 에 시작한 일이지만 상태 키 줄이라 남는다.
+- **Previous update (2026-08-31)**: 오래된 업데이트
+- 날짜 없는 줄
+- 최근 일 (2026-11-20)
+- 연도 없는 옛 날짜 08-27 과 최근 날짜 12-01 이 함께 있는 줄
+- 연도 없는 옛 날짜만 06-24
+
+## Blockers
+
+- 2026-07-01 부터 막힌 외부 게이트
+
+## Recent Changes
+
+- 2026-08-01 옛 변경
+"""
+
+
+def test_stale_lines_move_only_old_dated_lines() -> None:
+    """가장 늦은 날짜가 기준보다 오래된 줄만 옮긴다. 상태 키 줄, 날짜 없는 줄, 보호 절은 남는다."""
+    import datetime
+    new, arch, n = m._rotate_stale_lines(_STALE_DOC, 60, datetime.date(2026, 12, 8))
+    assert n == 2, n
+    assert "Previous update (2026-08-31)" in arch and "옛 날짜만 06-24" in arch
+    for stays in ("Working on", "날짜 없는 줄", "최근 일 (2026-11-20)", "12-01 이 함께",
+                  "2026-07-01 부터 막힌", "2026-08-01 옛 변경"):
+        assert stays in new and stays not in arch, stays
+    assert new.count("handoff-stale") == 1              # 안내 줄은 하나
+
+
+def test_stale_lines_lossless_and_idempotent() -> None:
+    """옮긴 줄과 남은 줄을 합치면 원문 줄이 전부 있다. 두 번 돌려도 더 옮기지 않는다."""
+    import datetime
+    today = datetime.date(2026, 12, 8)
+    new, arch, n = m._rotate_stale_lines(_STALE_DOC, 60, today)
+    for ln in _STALE_DOC.split("\n"):
+        assert ln in new.split("\n") or ln in arch.split("\n"), ln
+    again, arch2, n2 = m._rotate_stale_lines(new, 60, today)
+    assert n2 == 0 and again == new and arch2 == ""
+
+
+def test_stale_lines_year_inference() -> None:
+    """연도 없는 MM-DD 가 오늘보다 뒤면 작년으로 본다. 미래 날짜로 읽어 남기지 않는다."""
+    import datetime
+    assert m._latest_date_in("12-25 작업", datetime.date(2026, 12, 8)) == datetime.date(2025, 12, 25)
+    assert m._latest_date_in("12-01 작업", datetime.date(2026, 12, 8)) == datetime.date(2026, 12, 1)
+    assert m._latest_date_in("버전 1.2-34 와 99-99", datetime.date(2026, 12, 8)) is None
+
+
 def main() -> int:
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     failed = 0
