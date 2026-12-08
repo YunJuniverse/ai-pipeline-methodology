@@ -9,3 +9,9 @@
 
 - 2026-11-25 — **METH-153 전파 7/7**: 활동 repo, 브랜치 PR → land → origin 대조. 한글 경로 quotepath 로 경로 검사 오탐 1회(C-004 재발).
 - 2026-11-25 — **METH-153 CLAUDE.md §2 슬림화**: 11.3KB → 3.8KB. 도구가 막는 규칙은 포인터로, 절차 정본은 **지침 31**(신설)·03 §5.3·briefs/outbox README.
+
+---
+
+# HANDOFF Recent Changes 아카이브 — 2026-12-08 rotate (1건)
+
+- 2026-11-26 — **METH-155**: ship `--no-test --no-build` 조합에서 tsc 단계가 `manager` 미정의로 죽던 버그 수정(다운스트림 신고). npm 의 `exec --` 누락도 함께. 머지된 브랜치 108개·워크트리 1개 정리.

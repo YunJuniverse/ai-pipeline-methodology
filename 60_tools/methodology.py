@@ -4557,6 +4557,9 @@ def _rotate_recent_changes(text: str, keep: int = ROTATE_KEEP_RECENT) -> tuple[s
 # 남기는 것: 제목, 인용, 표, 빈 줄, 날짜 없는 줄, 상태 키 줄, 그리고 아직 살아 있을 수 있는 절 전체.
 STALE_KEEP_KEY_RE = re.compile(
     r"^\s*[-*]?\s*\*\*(Working on|Current Focus|Current mode|Next TODO|Blockers?|Mode)\*\*", re.IGNORECASE)
+# «**이름**: 값» 꼴은 상태를 적은 줄로 보고 남긴다. 확정한 날짜가 오래됐어도 내용은 지금 상태다.
+# 이름에 날짜나 괄호가 들어간 줄(«**Previous update (2026-08-31)**:»)은 이력이라 여기 걸리지 않는다.
+STALE_KEEP_LABEL_RE = re.compile(r"^\s*(?:[-*]\s+)?\*\*[^*()0-9]{1,30}\*\*\s*[:：]")
 STALE_PROTECT_SECTION_RE = re.compile(
     r"blocker|open issue|open decision|active link|verified|next best|recent change", re.IGNORECASE)
 _STALE_DATE_RE = re.compile(r"(?<![\d.])(?:(20\d\d)-)?(\d{1,2})-(\d{2})(?![\d-])")
@@ -4583,11 +4586,13 @@ def _rotate_stale_lines(text: str, days: int, today: date) -> tuple[str, str, in
     moved: list[str] = []
     section = ""
     marker_at = None
+    gap = False
     for ln in text.split("\n"):
         if ln.startswith("## "):
             section = ln
         stay = (not ln.strip() or ln.startswith("#") or ln.startswith(">") or ln.lstrip().startswith("|")
-                or STALE_PROTECT_SECTION_RE.search(section) or STALE_KEEP_KEY_RE.match(ln))
+                or STALE_PROTECT_SECTION_RE.search(section) or STALE_KEEP_KEY_RE.match(ln)
+                or STALE_KEEP_LABEL_RE.match(ln))
         if not stay:
             d = _latest_date_in(ln, today)
             if d is not None and (today - d).days > days:
@@ -4595,7 +4600,12 @@ def _rotate_stale_lines(text: str, days: int, today: date) -> tuple[str, str, in
                     marker_at = len(kept)
                     kept.append("")  # 안내 줄 자리
                 moved.append(ln)
+                gap = True
                 continue
+        if not ln.strip() and gap and kept and not kept[-1].strip():
+            continue  # 줄이 빠진 자리에 빈 줄이 겹치면 하나만 남긴다
+        if ln.strip():
+            gap = False
         kept.append(ln)
     if not moved:
         return text, "", 0
