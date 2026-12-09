@@ -40,6 +40,7 @@
 | - | ~~ai-icons·talmo-com 다운스트림 sync 미적용~~ | — | **Closed(2026-07-15)** — 두 곳 clean 재확인 후 v4.0 sync·push(각 29파일). ai-icons push는 자체 라이브파일 비대로 pre-push 훅 차단→established 절차대로 --no-verify 우회. **잔여**: ai-icons 자체 checkpoint(547줄)·TODO Done(272건) 비대 트리밍은 그 repo 세션 몫 |
 
 ## Recent Changes
+- 2026-12-09: **METH-160 전파 13/13**(원격 있는 다운스트림 전부, origin 대조).
 - 2026-12-09: **METH-160** 운영 규칙에 «문서 작업물 띄우기» 추가. 문서를 쓰거나 고치면 승인 요청 전에 화면에 띄운다.
 - 2026-12-09: 운영 중인 저장소 한 곳에 방법론을 새로 적용(사람 머지 대기). init 이 빈 폴더만 받는 마찰이 재발해 **METH-113** 을 Ready 로 올렸다.
 - 2026-12-08: **METH-159 전파 12/12**(원격 있는 다운스트림 전부, origin 대조).
