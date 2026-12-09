@@ -43,6 +43,13 @@
 
 ## Done
 
+### METH-160 · 문서 작업물 띄우기 규칙 (CLAUDE.md, AGENTS.md 운영 규칙)
+- **mode**: fullstack / **change-class**: A / **owner**: AI
+- **acceptance criteria**:
+  - [x] 운영 규칙 관리 블록에 «문서를 쓰거나 고치면 승인 요청 전에 화면에 띄운다» 한 줄 추가
+  - [x] CLAUDE.md 와 AGENTS.md 에 같은 문구
+- **notes**: Completed 2026-12-09. 사용자 지적에서 나왔다. 문서를 만들었다며 승인을 묻는데 파일은 띄우지 않아 사용자가 직접 찾아 열어야 했다. 도구 이름은 적지 않고 기능으로만 적었다. 다운스트림 전파는 이어서 한다.
+
 ### METH-159 · rotate 에 날짜 지난 줄 회전 추가 (`--stale-days`)
 - **mode**: fullstack / **change-class**: A / **owner**: AI
 - **acceptance criteria**:
@@ -67,12 +74,4 @@
   - [x] 깨진 버전 파일은 퇴역으로 보지 않는다(목록에 남겨 드러낸다) · 회귀 테스트 1
   - [x] 원격이 사라진 2곳에 표시 적용, METH-130 대상에서 제거
 - **notes**: 다운스트림 목록은 파일이 아니라 디스크 스캔이라 «빼는» 수단이 없었다. 표시를 폴더 자신이 갖게 해 상류에는 이름을 적지 않는다. 되돌리려면 그 줄을 지운다. METH-155 를 휴면 repo 까지 전파하다 원격 없는 2곳을 발견(2026-11-26) — 원격 있는 휴면 5곳은 전파 완료, 그중 2곳은 옛 관찰 로그 `repeat_of` 형식 위반 9건을 고쳐 CI 를 살렸다.
-
-### METH-155 · ship `--no-test --no-build` 조합 NameError 수정
-- **mode**: fullstack / **change-class**: A / **owner**: AI
-- **acceptance criteria**:
-  - [x] 패키지 매니저 판정을 `_pkg_manager()` 로 빼 test·build 단계 진입 전에 한 번 정한다 — 두 단계를 모두 건너뛰어도 `tsc --noEmit` 최소 검증이 죽지 않는다
-  - [x] npm 은 `npm exec -- tsc --noEmit`(`--` 없으면 `--noEmit` 이 npm 옵션으로 먹힌다)
-  - [x] 회귀 테스트 3 — 매니저 판정 · tsc 명령 · `manager` 가 조건 블록 안에서 정해지면 실패. 전체 스위트 통과
-- **notes**: 다운스트림 세션이 겪고 «상류에서 고칠 일»로 넘긴 건(2026-11-26). `package.json`·`tsconfig.json` 둘 다 있는 repo 에서만 난다. 실제 Node repo 에서 ship 을 끝까지 돌려 보지는 않았다. 전파는 머지 직후 활동 repo 에 sync — 결과는 각 repo 의 `.methodology-version` 적용 커밋으로 확인한다.
 
