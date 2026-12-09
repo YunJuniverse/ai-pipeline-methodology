@@ -17,16 +17,6 @@
 
 ## Ready
 
-### METH-113 · 기존 앱 retrofit 지원 (init non-empty 우회 자동화)
-- **mode**: fullstack
-- **change-class**: A
-- **owner**: AI + Human
-- **acceptance criteria**:
-  - [ ] `init`이 비어있지 않은 디렉터리를 거부하는 현재 동작을, 기존 앱에 방법론을 얹는 공식 경로로 보완 (예: `methodology.py apply-existing <path>` 또는 `init --into-existing`)
-  - [ ] 충돌 파일(CLAUDE.md·.gitignore) 자동 보존/병합 — 기존 CLAUDE.md는 `00_briefs/reference/`로 이관, .gitignore는 관리 블록 append
-  - [ ] 코드 폴더 관례 감지(예: `app/` 존재 시 빈 `src/` 생성 생략)
-- **notes**: grooman(11번째 다운스트림) 적용 시 임시 staging init 후 수동 복사·병합으로 우회한 마찰에서 도출. 관찰로그 `2026-07-21_grooman-methodology-bootstrap.md`(friction: init-nonempty-refusal) 참조. 기존 앱을 방법론으로 편입하는 수요가 재발하면 승급. 2026-12-09 재발: 운영 중인 저장소 한 곳에 같은 우회(임시 폴더 init 뒤 없는 파일만 복사)로 적용했다. 겹친 파일은 CLAUDE.md 와 .gitignore 둘뿐이었고, 기존 CLAUDE.md 는 지우지 않고 문서 폴더로 옮겨 가져오기 줄(@경로)로 연결했다. 타입 검사 때문에 임시 워크트리에 의존성 설치가 필요했다. 승급 조건을 채워 Ready 로 올린다.
-
 ### METH-158 · 상한 넘긴 상태 문서 줄이기 (다운스트림)
 - **mode**: fullstack / **change-class**: A / **owner**: AI(각 repo 세션) + Human
 - **acceptance criteria**:
@@ -42,6 +32,14 @@
 ## Blocked
 
 ## Done
+
+### METH-113 · 기존 저장소에 얹기 (`init --into-existing`)
+- **mode**: fullstack / **change-class**: A / **owner**: AI + Human
+- **acceptance criteria**:
+  - [x] 비어 있지 않은 폴더를 받는 공식 경로 `init <path> --into-existing`. 계획만 보는 `--dry-run` 포함. 플래그 없는 `init` 은 지금처럼 거부하고 이 플래그를 안내
+  - [x] 겹친 파일 보존. 기존 CLAUDE.md, AGENTS.md 는 내용 그대로 `00_briefs/reference/project-rules*.md` 로 옮기고 새 파일 끝 «Project Rules» 절에서 `@경로` 로 연결. `.gitignore` 는 관리 블록만 추가. 그 밖에 자리가 겹친 파일은 덮어쓰지 않고 목록으로 보고
+  - [x] 코드 폴더 관례 감지. `app/`, `server/` 같은 폴더가 있으면 빈 `src/` 생략, `e2e/` 같은 폴더가 있으면 `tests/` 생략
+- **notes**: Completed 2026-12-09. 두 번 손으로 돌아간 절차를 명령으로 옮겼다. 테스트 15건을 먼저 썼다(`tests/test_init_into_existing.py`). 적용 전 상태의 실제 저장소 복사본에 돌려서 손으로 적용했을 때와 파일 집합이 같은지 대조했고, 이어서 돌린 sync 는 변경 0건이었다. 달라진 점은 규칙 문서 자리 하나다(수용 기준대로 참고 폴더). 이미 적용된 저장소(버전 파일 있음)는 거부하고 sync 를 안내한다. 타입 검사용 의존성 설치는 init 이 대신하지 않고 끝 안내에 적었다. shared 경로와 겹쳐서 그대로 둔 파일은 다음 sync 가 덮어쓰므로 보고에서 경고한다. 안내 문서(HOW_TO_APPLY, USER_GUIDE, commands.json, 어댑터)가 shared 라서 다운스트림에는 다음 sync 때 내려간다.
 
 ### METH-160 · 문서 작업물 띄우기 규칙 (CLAUDE.md, AGENTS.md 운영 규칙)
 - **mode**: fullstack / **change-class**: A / **owner**: AI
@@ -66,12 +64,4 @@
   - [x] 하나라도 어긋나면 그대로 건다(삭제된 파일 포함). 양쪽 경계 테스트 2개, 전체 스위트 통과
   - [x] 캡슐 `lifeManager__2026-11-30_land-screen-route-queue` 수거
 - **notes**: 다운스트림이 로컬에서 먼저 고치고 캡슐로 올린 패치를 그대로 받았다(코드 동일). 화면 저장 버튼만 바꾼 PR 이 Class B 로 거부된 실측이 근거다. 가드를 좁히는 변경이라 제외 조건을 넓히지 않았다. 다른 프레임워크의 화면 폴더는 여전히 걸린다. 전파는 머지 뒤 별도.
-
-### METH-156 · 퇴역 다운스트림 표시 — 목록에서 제외
-- **mode**: fullstack / **change-class**: A / **owner**: AI
-- **acceptance criteria**:
-  - [x] 버전 파일의 `"retired": true` 를 읽어 `_discover_downstreams` 가 그 폴더를 건너뛴다 — sync-all 표·전파·캡슐 수거 대상에서 모두 빠진다
-  - [x] 깨진 버전 파일은 퇴역으로 보지 않는다(목록에 남겨 드러낸다) · 회귀 테스트 1
-  - [x] 원격이 사라진 2곳에 표시 적용, METH-130 대상에서 제거
-- **notes**: 다운스트림 목록은 파일이 아니라 디스크 스캔이라 «빼는» 수단이 없었다. 표시를 폴더 자신이 갖게 해 상류에는 이름을 적지 않는다. 되돌리려면 그 줄을 지운다. METH-155 를 휴면 repo 까지 전파하다 원격 없는 2곳을 발견(2026-11-26) — 원격 있는 휴면 5곳은 전파 완료, 그중 2곳은 옛 관찰 로그 `repeat_of` 형식 위반 9건을 고쳐 CI 를 살렸다.
 
