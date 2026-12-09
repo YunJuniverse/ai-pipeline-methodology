@@ -7,16 +7,6 @@
 
 ## Backlog
 
-### METH-113 · 기존 앱 retrofit 지원 (init non-empty 우회 자동화)
-- **mode**: fullstack
-- **change-class**: A
-- **owner**: AI + Human
-- **acceptance criteria**:
-  - [ ] `init`이 비어있지 않은 디렉터리를 거부하는 현재 동작을, 기존 앱에 방법론을 얹는 공식 경로로 보완 (예: `methodology.py apply-existing <path>` 또는 `init --into-existing`)
-  - [ ] 충돌 파일(CLAUDE.md·.gitignore) 자동 보존/병합 — 기존 CLAUDE.md는 `00_briefs/reference/`로 이관, .gitignore는 관리 블록 append
-  - [ ] 코드 폴더 관례 감지(예: `app/` 존재 시 빈 `src/` 생성 생략)
-- **notes**: grooman(11번째 다운스트림) 적용 시 임시 staging init 후 수동 복사·병합으로 우회한 마찰에서 도출. 관찰로그 `2026-07-21_grooman-methodology-bootstrap.md`(friction: init-nonempty-refusal) 참조. 기존 앱을 방법론으로 편입하는 수요가 재발하면 승급.
-
 ### METH-130 · UI repo 방어층 설치 — axe·간격 검사·프리미티브 (repo 과제 묶음)
 - **mode**: fullstack
 - **change-class**: A / **owner**: AI(각 repo 세션) + Human
@@ -26,6 +16,16 @@
 - **notes**: 2026-07-29 사용자 반복 실수 환류(다크 배경+검은 텍스트·패딩 누락 텍스트 붙음) — 지침 20 v3(§4 절대색 차단·§9.5 3층 방어)로 규칙화 완료, 이 항목은 **각 repo 실설치**. 규칙은 sync로 전파되지만 게이트 설치는 repo별 작업이라 분리. 해당 repo 세션 착수 시 이 항목 참조. **규칙 전파(07-29) 완료 11/11** — 잔여는 설치뿐.
 
 ## Ready
+
+### METH-113 · 기존 앱 retrofit 지원 (init non-empty 우회 자동화)
+- **mode**: fullstack
+- **change-class**: A
+- **owner**: AI + Human
+- **acceptance criteria**:
+  - [ ] `init`이 비어있지 않은 디렉터리를 거부하는 현재 동작을, 기존 앱에 방법론을 얹는 공식 경로로 보완 (예: `methodology.py apply-existing <path>` 또는 `init --into-existing`)
+  - [ ] 충돌 파일(CLAUDE.md·.gitignore) 자동 보존/병합 — 기존 CLAUDE.md는 `00_briefs/reference/`로 이관, .gitignore는 관리 블록 append
+  - [ ] 코드 폴더 관례 감지(예: `app/` 존재 시 빈 `src/` 생성 생략)
+- **notes**: grooman(11번째 다운스트림) 적용 시 임시 staging init 후 수동 복사·병합으로 우회한 마찰에서 도출. 관찰로그 `2026-07-21_grooman-methodology-bootstrap.md`(friction: init-nonempty-refusal) 참조. 기존 앱을 방법론으로 편입하는 수요가 재발하면 승급. 2026-12-09 재발: 운영 중인 저장소 한 곳에 같은 우회(임시 폴더 init 뒤 없는 파일만 복사)로 적용했다. 겹친 파일은 CLAUDE.md 와 .gitignore 둘뿐이었고, 기존 CLAUDE.md 는 지우지 않고 문서 폴더로 옮겨 가져오기 줄(@경로)로 연결했다. 타입 검사 때문에 임시 워크트리에 의존성 설치가 필요했다. 승급 조건을 채워 Ready 로 올린다.
 
 ### METH-158 · 상한 넘긴 상태 문서 줄이기 (다운스트림)
 - **mode**: fullstack / **change-class**: A / **owner**: AI(각 repo 세션) + Human
